@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Quản trị Logistics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f4f8;color:#1f2937}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:24px;margin-bottom:20px}
+h1{margin-top:0;color:#1d4ed8}
+h2{margin-top:0}
+.btn{background:#2563eb;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.btn:hover{background:#1d4ed8}
+.btn:disabled{background:#9ca3af;cursor:not-allowed}
+.btn.secondary{background:#6b7280}
+.btn.secondary:hover{background:#4b5563}
+.btn.success{background:#16a34a}
+.btn.success:hover{background:#15803d}
+.btn.danger{background:#dc2626}
+.btn.danger:hover{background:#b91c1c}
+.hidden{display:none!important}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.timer{font-size:22px;font-weight:bold;color:#dc2626;font-variant-numeric:tabular-nums}
+.timer.warn{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#2563eb;width:0;transition:width .3s}
+.qtext{font-size:18px;font-weight:600;margin:8px 0 12px}
+.option{display:block;width:100%;text-align:left;padding:12px 16px;margin:8px 0;border:2px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;font-size:16px;color:#1f2937}
+.option:hover{border-color:#93c5fd}
+.option.selected{border-color:#2563eb;background:#eff6ff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:12px}
+.qbtn{padding:8px 0;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer}
+.qbtn.answered{background:#22c55e;color:#fff;border-color:#22c55e}
+.qbtn.current{outline:3px solid #2563eb;outline-offset:1px}
+.nav{display:flex;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px}
+th{background:#f9fafb}
+.review-item{border-left:5px solid #9ca3af;padding:10px 14px;margin:12px 0;background:#f9fafb;border-radius:6px;line-height:1.6}
+.review-item.ok{border-color:#22c55e}
+.review-item.bad{border-color:#dc2626}
+.correct-text{color:#15803d;font-weight:bold}
+.wrong-text{color:#dc2626;font-weight:bold}
+.score{font-size:48px;font-weight:bold;color:#2563eb;text-align:center;margin:10px 0}
+.info{color:#4b5563;line-height:1.7}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chapter-list{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.chapter-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border:2px solid #e5e7eb;border-radius:8px;width:100%;cursor:pointer;font-size:15px}
+.chapter-item:hover{border-color:#93c5fd}
+.chapter-item.disabled{color:#9ca3af;cursor:not-allowed}
+.chapter-item input{width:18px;height:18px}
+.chapter-list .btn{margin-top:8px}
+.section-title{margin-top:24px;padding-top:20px;border-top:1px solid #e5e7eb}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TRANG CHỦ -->
+  <div id="home">
+    <div class="card">
+      <h1>Quiz Quản trị Logistics</h1>
+      <div class="info">
+        <p>• Mỗi câu có <b>4 đáp án</b>, chỉ có <b>1 đáp án đúng</b>.</p>
+        <p>• Hết giờ bài sẽ được nộp tự động. Bài đã nộp được lưu vào lịch sử điểm.</p>
+      </div>
+      <h2>Bài tổng hợp</h2>
+      <p class="info" id="mixInfo" style="margin:4px 0 10px"></p>
+      <button class="btn success" onclick="startMix()">Làm bài tổng hợp</button>
+      <h2 class="section-title">Luyện theo chương</h2>
+      <p class="info" id="chapterInfo" style="margin:4px 0 10px"></p>
+      <div id="chapterButtons" class="chapter-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="header">
+        <h2>Lịch sử điểm</h2>
+        <button class="btn danger" onclick="clearHistory()">Xóa lịch sử</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Lần</th><th>Thời gian nộp</th><th>Bài thi</th><th>Điểm</th><th>Số câu đúng</th><th>Thời gian làm</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH LÀM BÀI -->
+  <div id="quiz" class="hidden">
+    <div class="card">
+      <div class="header">
+        <div id="progressLabel" style="font-weight:600"></div>
+        <div id="timer" class="timer"></div>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="qtext" id="qText"></div>
+      <div id="options"></div>
+      <div class="nav">
+        <button class="btn secondary" id="prevBtn" onclick="prevQ()">← Câu trước</button>
+        <button class="btn danger" onclick="submitQuiz(false)">Nộp bài</button>
+        <button class="btn" id="nextBtn" onclick="nextQ()">Câu sau →</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px">Danh sách câu hỏi</h2>
+      <p class="info" style="margin:4px 0">Ô xanh là câu đã chọn đáp án.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <!-- KẾT QUẢ -->
+  <div id="result" class="hidden">
+    <div class="card">
+      <h1>Kết quả bài làm</h1>
+      <div class="score" id="scoreText"></div>
+      <p id="resultInfo" class="info" style="text-align:center"></p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn success" onclick="restart()">Làm bài mới</button>
+        <button class="btn secondary" onclick="goHome()">Về trang chủ</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Chi tiết từng câu</h2>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CH1 = [
+
+];
+
+const CH2 = [
+
+];
+
+const CH3 = [
+
+];
+
+const CH4 = [
+
+];
+
+const CH5 = [
+
+];
+
+const CH6 = [
+
+];
+
+
+// Cau hoi moi cau deu co "sec" = so thu tu muc on tap trong de cuong trac nghiem cua chuong do.
+// De cuong on tap: Trac nghiem 25 cau - 5 diem (0,2 diem/cau); tu luan 2 cau - 5 diem. Bo phan tu luan.
+const EXAM_SCOPE = {
+  1:["1","2","3","4","5","6"], 2:["1","2","3","4"], 3:["1","2","3","4"],
+  4:["1","2"], 5:["1","2","3","4","5"], 6:["1","2","3","4","5","6","7"]
+};
+const EXAM_FOCUS = {};
+// So cau bai tong hop moi chuong (tong = 25), ty le theo so muc ra de cua tung chuong.
+const MIX_PLAN = {1:5, 2:4, 3:4, 4:2, 5:4, 6:6};
+
+const CHAPTERS = [
+  {ch:1, name:"Chương 1: Quản trị logistics trong kinh doanh hiện đại", bank:CH1},
+  {ch:2, name:"Chương 2: Quản trị mua hàng", bank:CH2},
+  {ch:3, name:"Chương 3: Quản trị dự trữ", bank:CH3},
+  {ch:4, name:"Chương 4: Quản trị kho và bao bì đóng gói", bank:CH4},
+  {ch:5, name:"Chương 5: Quản trị vận chuyển", bank:CH5},
+  {ch:6, name:"Chương 6: Quản trị dịch vụ khách hàng", bank:CH6}
+];
+
+const MODE_CHAPTER = {title:"Luyện chương", count:30, minutes:50, scale:30};
+// Bai tong hop = dung phan trac nghiem cua de cuoi ky: 25 cau - 5 diem (0,2 diem/cau), bo tu luan.
+const MODE_MIX = {title:"Tổng hợp", count:25, minutes:90, scale:5};
+const HISTORY_KEY = "logisticsQuizHistory";
+let currentRun = null;
+let session = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Mot cau thuoc pham vi de khi "sec" trung mot muc trong EXAM_SCOPE, hoac la muc
+// cha/con cua no (vd sec "6.1" van tinh thuoc muc "6.1.1").
+function inScope(ch, sec) {
+  if (!sec) return false;
+  return (EXAM_SCOPE[ch] || []).some(s => s === sec || sec.startsWith(s + ".") || s.startsWith(sec + "."));
+}
+
+// Chon cau cho bai tong hop theo MIX_PLAN: trong moi chuong, uu tien ~2/3 so cau
+// tu cac muc trong tam (EXAM_FOCUS), phan con lai lay tu cac muc ra de khac.
+function pickMix() {
+  const picked = [];
+  let deficit = 0;
+  for (let ch = 1; ch <= 6; ch++) {
+    const pool = shuffle(CHAPTERS[ch - 1].bank.filter(x => inScope(ch, x.sec)));
+    const target = MIX_PLAN[ch];
+    const sel = pool.slice(0, target);
+    if (sel.length < target) deficit += target - sel.length;
+    picked.push(...sel);
+  }
+  if (deficit) {
+    for (let ch = 1; ch <= 6 && deficit > 0; ch++) {
+      const used = new Set(picked);
+      const spare = shuffle(CHAPTERS[ch - 1].bank.filter(x => inScope(ch, x.sec) && !used.has(x)));
+      const add = spare.slice(0, Math.min(deficit, 2));
+      picked.push(...add);
+      deficit -= add.length;
+    }
+  }
+  return shuffle(picked);
+}
+
+function showScreen(id) {
+  ["home", "quiz", "result"].forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+}
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function getHistory() {
+  return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+}
+
+function renderHistory() {
+  const h = getHistory();
+  const tb = document.getElementById("historyBody");
+  if (!h.length) {
+    tb.innerHTML = '<tr><td colspan="6">Chưa có lịch sử làm bài.</td></tr>';
+    return;
+  }
+  tb.innerHTML = h.map((r, i) =>
+    `<tr><td>${h.length - i}</td><td>${r.date}</td><td>${r.title}</td><td><b>${r.score}</b>/${r.scale}</td><td>${r.correct}/${r.total}</td><td>${fmt(r.timeUsed)}</td></tr>`
+  ).join("");
+}
+
+function clearHistory() {
+  if (confirm("Bạn có chắc muốn xóa toàn bộ lịch sử điểm?")) {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+  }
+}
+
+function goHome() {
+  renderHistory();
+  showScreen("home");
+}
+
+function mixChapters() {
+  return CHAPTERS.map((c, i) => i).filter(i => CHAPTERS[i].bank.length && CHAPTERS[i].mix !== false);
+}
+
+function runTitle(chapters, mode) {
+  if (mode === MODE_MIX) return mode.title;
+  return chapters.map(i => "Ch." + CHAPTERS[i].ch).join(" + ");
+}
+
+function renderChapters() {
+  document.getElementById("chapterButtons").innerHTML = CHAPTERS.map((c, i) =>
+    `<label class="chapter-item${c.bank.length ? "" : " disabled"}"><input type="checkbox" value="${i}" ${c.bank.length ? "" : "disabled"}> ${c.name}${c.bank.length ? ` (${c.bank.length} câu)` : " (chưa có câu hỏi)"}</label>`
+  ).join("") + `<button class="btn success" onclick="startQuiz()">Bắt đầu làm bài</button>`;
+
+  const avail = mixChapters().reduce((t, i) => t + CHAPTERS[i].bank.filter(x => inScope(CHAPTERS[i].ch, x.sec)).length, 0);
+  const head = avail < MODE_MIX.count
+    ? `Ngân hàng câu hỏi đang được bổ sung (hiện có <b>${avail}</b> câu trong phạm vi đề), nên bài tổng hợp hiện lấy <b>${Math.min(avail, MODE_MIX.count)} câu – thang ${MODE_MIX.scale} điểm</b>. Khi đủ dữ liệu, bài sẽ giống cấu trúc phần trắc nghiệm đề cuối kỳ: <b>${MODE_MIX.count} câu – ${MODE_MIX.scale} điểm</b> (0,2 điểm/câu), không gồm phần tự luận.`
+    : `Giống cấu trúc phần trắc nghiệm của đề cuối kỳ: <b>${MODE_MIX.count} câu – ${MODE_MIX.scale} điểm</b> (mỗi câu đúng được 0,2 điểm), không gồm phần tự luận. Câu hỏi lấy từ các mục sẽ ra đề của Chương 1–6 theo đề cương ôn tập.`;
+  document.getElementById("mixInfo").innerHTML =
+    `${head} Thời gian làm bài: <b>${MODE_MIX.minutes} phút</b>.`;
+  document.getElementById("chapterInfo").innerHTML =
+    `Chọn một hoặc nhiều chương (tích chọn) rồi nhấn “Bắt đầu làm bài”: mỗi bài <b>${MODE_CHAPTER.count} câu</b> lấy ngẫu nhiên từ các chương đã chọn · Thời gian làm bài: <b>${MODE_CHAPTER.minutes} phút</b> · Thang điểm: <b>${MODE_CHAPTER.scale}</b> (mỗi câu đúng được 1 điểm).`;
+}
+
+function selectedChapters() {
+  return [...document.querySelectorAll("#chapterButtons input:checked")].map(i => Number(i.value));
+}
+
+function startQuiz() {
+  const sel = selectedChapters();
+  if (!sel.length) {
+    alert("Hãy chọn ít nhất một chương.");
+    return;
+  }
+  begin(sel, MODE_CHAPTER);
+}
+
+function startMix() {
+  begin(mixChapters(), MODE_MIX);
+}
+
+function restart() {
+  begin(currentRun.chapters, currentRun.mode);
+}
+
+function begin(chapters, mode) {
+  const banks = chapters.map(i => CHAPTERS[i].bank);
+  const pool = mode === MODE_MIX ? pickMix() : shuffle(banks.flat()).slice(0, mode.count);
+  const items = pool.map(x => {
+    const opts = shuffle([x.a, ...x.w]);
+    return { q: x.q, opts, correct: opts.indexOf(x.a) };
+  });
+  const now = Date.now();
+  currentRun = { chapters, mode };
+  session = {
+    title: runTitle(chapters, mode),
+    mode,
+    items,
+    answers: Array(items.length).fill(-1),
+    current: 0,
+    start: now,
+    end: now + mode.minutes * 60 * 1000,
+    timer: null,
+    done: false
+  };
+  showScreen("quiz");
+  renderQuestion();
+  tick();
+  session.timer = setInterval(tick, 500);
+}
+
+function tick() {
+  if (!session || session.done) return;
+  const left = Math.max(0, Math.ceil((session.end - Date.now()) / 1000));
+  const t = document.getElementById("timer");
+  t.textContent = fmt(left);
+  t.classList.toggle("warn", left <= 300);
+  if (left <= 0) submitQuiz(true);
+}
+
+function renderQuestion() {
+  const s = session, i = s.current, it = s.items[i];
+  const answered = s.answers.filter(a => a >= 0).length;
+  document.getElementById("progressLabel").textContent = `${s.title} · Câu ${i + 1}/${s.items.length} · Đã làm ${answered}/${s.items.length}`;
+  document.getElementById("progressBar").style.width = (answered / s.items.length * 100) + "%";
+  document.getElementById("qText").textContent = `Câu ${i + 1}. ${it.q}`;
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  it.opts.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.className = "option" + (s.answers[i] === k ? " selected" : "");
+    b.textContent = String.fromCharCode(65 + k) + ". " + o;
+    b.onclick = () => { s.answers[i] = k; renderQuestion(); };
+    box.appendChild(b);
+  });
+
+  document.getElementById("prevBtn").disabled = i === 0;
+  document.getElementById("nextBtn").disabled = i === s.items.length - 1;
+  renderGrid();
+}
+
+function renderGrid() {
+  const s = session;
+  document.getElementById("grid").innerHTML = s.items.map((_, i) =>
+    `<button class="qbtn ${s.answers[i] >= 0 ? "answered" : ""} ${i === s.current ? "current" : ""}" onclick="gotoQ(${i})">${i + 1}</button>`
+  ).join("");
+}
+
+function gotoQ(i) {
+  session.current = i;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (session.current < session.items.length - 1) gotoQ(session.current + 1);
+}
+
+function prevQ() {
+  if (session.current > 0) gotoQ(session.current - 1);
+}
+
+function submitQuiz(auto) {
+  if (!session || session.done) return;
+  if (!auto) {
+    const unanswered = session.answers.filter(a => a < 0).length;
+    const msg = unanswered
+      ? `Còn ${unanswered} câu chưa trả lời. Bạn vẫn muốn nộp bài?`
+      : "Bạn chắc chắn muốn nộp bài?";
+    if (!confirm(msg)) return;
+  }
+  session.done = true;
+  clearInterval(session.timer);
+
+  const s = session, n = s.items.length;
+  const correct = s.items.reduce((c, it, i) => c + (s.answers[i] === it.correct ? 1 : 0), 0);
+  const score = Math.round(correct / n * s.mode.scale * 100) / 100;
+  const timeUsed = Math.min(s.mode.minutes * 60, Math.round((Date.now() - s.start) / 1000));
+  const rec = { date: new Date().toLocaleString("vi-VN"), title: s.title, score, scale: s.mode.scale, correct, total: n, timeUsed };
+
+  const h = getHistory();
+  h.unshift(rec);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+
+  showResult(rec, auto);
+}
+
+function showResult(rec, auto) {
+  showScreen("result");
+  document.getElementById("scoreText").textContent = `${rec.score} / ${rec.scale}`;
+  document.getElementById("resultInfo").textContent =
+    `${rec.title} · Đúng ${rec.correct}/${rec.total} câu · Thời gian làm: ${fmt(rec.timeUsed)}` +
+    (auto ? " (hết giờ, bài được nộp tự động)" : "");
+
+  const s = session;
+  document.getElementById("reviewList").innerHTML = s.items.map((it, i) => {
+    const a = s.answers[i];
+    const ok = a === it.correct;
+    const opts = it.opts.map((o, k) => {
+      const cls = k === it.correct ? "correct-text" : (k === a ? "wrong-text" : "");
+      const mark = k === a ? (ok ? " (bạn chọn, đúng)" : " (bạn chọn, sai)") : "";
+      return `<div class="${cls}">${String.fromCharCode(65 + k)}. ${o}${mark}</div>`;
+    }).join("");
+    return `<div class="review-item ${ok ? "ok" : "bad"}">
+      <b>Câu ${i + 1}. ${it.q}</b>
+      ${a < 0 ? "<br><i>Chưa trả lời</i>" : ""}
+      ${opts}
+    </div>`;
+  }).join("");
+}
+
+renderChapters();
+renderHistory();
+showScreen("home");
+</script>
+</body>
+</html>
