@@ -327,7 +327,20 @@ const CH3 = [
   {q:"Mục tiêu của mô hình QDM là gì?", a:"Chọn mức đặt hàng sao cho tổng chi phí hàng dự trữ hằng năm bé nhất", w:["Chọn mức đặt hàng sao cho được hưởng chiết khấu cao nhất", "Chọn mức đặt hàng sao cho số lần đặt hàng nhiều nhất", "Chọn mức đặt hàng sao cho lượng tồn kho lớn nhất"], sec:"4"},
   {q:"Mô hình QDM xác định Q* theo bao nhiêu bước?", a:"4 bước", w:["2 bước", "3 bước", "5 bước"], sec:"4"},
   {q:"Trong mô hình QDM, bước 2 là gì?", a:"Điều chỉnh Q* lên mức sản lượng tối thiểu để được hưởng giá chiết khấu", w:["Tính tổng chi phí hàng dự trữ cho từng mức giá", "Chọn Q* có tổng chi phí hàng tồn kho thấp nhất", "Xác định lượng hàng tối ưu ở từng mức chiết khấu và chọn mức có chi phí mua hàng thấp nhất"], sec:"4"},
-  {q:"Tổng chi phí hàng dự trữ trong mô hình QDM gồm những gì?", a:"Chi phí mua hàng + chi phí đặt hàng + chi phí dự trữ", w:["Chi phí vận chuyển + chi phí bảo hiểm + chi phí thuế", "Chi phí nhân công + chi phí điện nước + chi phí kho", "Chi phí quảng cáo + chi phí bán hàng + chi phí quản lý"], sec:"4"}
+  {q:"Tổng chi phí hàng dự trữ trong mô hình QDM gồm những gì?", a:"Chi phí mua hàng + chi phí đặt hàng + chi phí dự trữ", w:["Chi phí vận chuyển + chi phí bảo hiểm + chi phí thuế", "Chi phí nhân công + chi phí điện nước + chi phí kho", "Chi phí quảng cáo + chi phí bán hàng + chi phí quản lý"], sec:"4"},
+  {q:"Một doanh nghiệp xác định độ lệch tiêu chuẩn nhu cầu là 200 tấn và chọn xác suất đảm bảo dự trữ 90% (z = 1,28). Lượng dự trữ an toàn cần thiết là bao nhiêu?", a:"256 tấn", w:["156 tấn", "200 tấn", "328 tấn"], sec:"2"},
+  {q:"Trong ví dụ phân phối đẩy, kho 2 có nhu cầu dự báo 50.000 tấn, sai số dự báo 1.500 tấn và xác suất đảm bảo 95% (z = 1,65). Tổng lượng hàng cần thiết của kho 2 là bao nhiêu?", a:"52.475 tấn", w:["51.500 tấn", "51.650 tấn", "53.475 tấn"], sec:"3"},
+  {q:"Theo ví dụ phân phối đẩy, kho 3 có tổng lượng hàng cần thiết là 95.600 tấn và dự trữ hiện có 30.000 tấn. Lượng hàng bổ sung của kho 3 là bao nhiêu?", a:"65.600 tấn", w:["60.600 tấn", "73.335 tấn", "95.600 tấn"], sec:"3"},
+  {q:"Kho 1 cần bổ sung 7.560 tấn và được phân phối thêm 1.105 tấn hàng vượt yêu cầu. Tổng lượng hàng phân phối cho kho 1 là bao nhiêu?", a:"8.665 tấn", w:["7.560 tấn", "8.560 tấn", "9.665 tấn"], sec:"3"},
+  {q:"Một công ty cần 2.000 tấm tôn/năm, chi phí đặt hàng 200.000 đồng/lần và chi phí dự trữ 5.000 đồng/tấm/năm. Lượng đặt hàng tối ưu theo mô hình EOQ là bao nhiêu?", a:"400 tấm", w:["200 tấm", "500 tấm", "800 tấm"], sec:"4"},
+  {q:"Doanh nghiệp có nhu cầu 3.000 sản phẩm/năm, chi phí đặt hàng 100 USD/lần và chi phí dự trữ 10 USD/sản phẩm/năm. Lượng đặt hàng tối ưu theo EOQ xấp xỉ bao nhiêu?", a:"245 sản phẩm", w:["200 sản phẩm", "300 sản phẩm", "500 sản phẩm"], sec:"4"},
+  {q:"Công ty có nhu cầu 2.000 tấm tôn/năm, làm việc 200 ngày/năm và thời gian vận chuyển đơn hàng là 3 ngày. Điểm đặt hàng lại (ROP) là bao nhiêu?", a:"30 tấm", w:["10 tấm", "60 tấm", "200 tấm"], sec:"4"},
+  {q:"Trong ví dụ mô hình chiết khấu theo sản lượng, ba phương án có tổng chi phí lần lượt là 25.700 USD, 24.725 USD và 24.822,5 USD. Mức đặt hàng tối ưu được chọn là bao nhiêu?", a:"1.000 thùng", w:["700 thùng", "2.000 thùng", "5.000 thùng"], sec:"4"},
+  {q:"Với mức giá 4,8 USD/thùng, sản lượng 1.000 thùng, chi phí mua hàng 24.000 USD, chi phí đặt hàng 245 USD và chi phí tồn trữ 480 USD. Tổng chi phí dự trữ là bao nhiêu?", a:"24.725 USD", w:["24.000 USD", "24.480 USD", "25.700 USD"], sec:"4"},
+  {q:"Một doanh nghiệp thực hiện được 950 đơn hàng trên tổng số 1.000 đơn hàng. Hệ số thực hiện đơn hàng (ktd) là bao nhiêu?", a:"0,95", w:["0,05", "1,05", "950"], sec:"1"},
+  {q:"Chi phí lưu kho hằng năm chiếm khoảng 40% giá trị hàng dự trữ. Nếu giá trị hàng dự trữ bình quân là 500 triệu đồng thì chi phí lưu kho hằng năm khoảng bao nhiêu?", a:"200 triệu đồng", w:["20 triệu đồng", "40 triệu đồng", "500 triệu đồng"], sec:"1"},
+  {q:"Một doanh nghiệp có 1.000 loại hàng dự trữ. Theo phân loại ABC, nhóm A chiếm khoảng 15% tổng số loại hàng. Số loại hàng thuộc nhóm A khoảng bao nhiêu?", a:"150 loại", w:["15 loại", "550 loại", "700 loại"], sec:"3"},
+  {q:"Theo kỹ thuật Quadrant, nhóm hàng “máy móc, thiết bị” có rủi ro cao và giá trị thấp thuộc nhóm nào?", a:"Nhóm đặc biệt", w:["Nhóm quan trọng", "Nhóm phổ biến", "Nhóm tiện dụng"], sec:"3"}
 ];
 
 const CH4 = [
